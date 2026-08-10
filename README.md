@@ -54,6 +54,25 @@ with optional **cross-device sync** when deployed to Netlify.
 
 ---
 
+## 🌍 World Explorer — geography flashcards & quiz (standalone)
+
+`geography-flashcards.html` is a self-contained bonus game — just **open the
+file in any browser** (no install, works fully offline). It's tuned for the
+same two explorers:
+
+- **Age 6 & under** mode — big, famous places, flags and landmarks with a
+  gentle timer and friendly wording.
+- **Age 10** mode — the full challenge: continents, oceans & seas, countries,
+  capitals, languages, currencies, rivers, landmarks and flags.
+
+Each topic **teaches its cards in sets of 10** (tap to flip and reveal the
+answer), then runs a **timed multiple-choice quiz** with a score, star rating
+and a review of every answer. All flags and landmarks are drawn as inline SVG,
+so the whole game is one offline file. Pick **World Mix** for a bit of
+everything.
+
+---
+
 ## Run it locally
 
 ```bash
