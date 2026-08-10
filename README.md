@@ -64,10 +64,10 @@ countries** and is tuned for the same two explorers:
   flags and landmarks, with a gentle timer and simple wording.
 - **Age 10** mode — the full challenge across every country and continent.
 
-**The 195 Countries** — five country topics generated from real data, each
+**The 195 Countries** — seven country topics generated from real data, each
 playable for **all 195**, one **continent**, or the **Famous** set:
 
-- 🚩 **Flags** · 🏙️ **Capitals** · 💰 **Currencies** · 🗣️ **Languages** · 🧭 **Which Continent?**
+- 🚩 **Flags** · 🗺️ **Country Shapes** (guess from the map outline) · 🏳️ **Flag → Capital** · 🏙️ **Capitals** · 💰 **Currencies** · 🗣️ **Languages** · 🧭 **Which Continent?**
 
 **Explore the Planet** — hand-written fact cards:
 
@@ -80,17 +80,23 @@ marathon across the globe with **3 lives** and a growing **streak**.
 
 Extras:
 
+- **Per-child scoreboards** — each explorer (age 6 & age 10) keeps a **cumulative
+  score** saved on the device: points, accuracy, medals and best streak, shown
+  on the start screen. Names are editable (✏️) and scores can be reset.
+- **Country-shape questions** — 175 country outlines (from Natural Earth via
+  `world-atlas`), normalised to clean silhouettes.
 - **Real flag pictures** — authentic public-domain flag renders for every
-  country (Wikimedia-sourced via the `svg-country-flags` dataset), embedded as
-  base64 so they stay offline. Country data (capitals, currencies, languages,
-  continents) comes from the `world-countries` dataset.
-- **Illustrated landmark art** — the 11 landmarks are detailed inline-SVG
-  scenes (skies, suns, water, shading) — crisp and offline.
-- **Sound effects** — generated live with the Web Audio API (correct chime,
-  wrong buzz, streak sparkle, countdown ticks, victory fanfare). Toggle sound
-  with the 🔊 button; the choice is remembered.
+  country (`svg-country-flags`), embedded as base64. Country facts come from the
+  `world-countries` dataset.
+- **Illustrated landmark art** — 21 landmarks drawn as detailed inline-SVG
+  scenes (skies, suns, water, shading).
+- **Richer decks** — expanded Rivers, Amazing Earth and Landmarks, and a bigger
+  Famous Countries set (50+).
+- **Sound effects** — generated live with the Web Audio API, with a robust
+  unlock so they play on phones/tablets too; 🔊 toggle is remembered.
+- **Back button** — step back one screen any time (no need to Start Over).
 
-Everything lives in the single `geography-flashcards.html` file (~0.75 MB) —
+Everything lives in the single `geography-flashcards.html` file (~0.85 MB) —
 no build step, no network, no accounts.
 
 ---
