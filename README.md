@@ -67,9 +67,21 @@ same two explorers:
 
 Each topic **teaches its cards in sets of 10** (tap to flip and reveal the
 answer), then runs a **timed multiple-choice quiz** with a score, star rating
-and a review of every answer. All flags and landmarks are drawn as inline SVG,
-so the whole game is one offline file. Pick **World Mix** for a bit of
-everything.
+and a review of every answer. Pick **World Mix** for a bit of everything, or
+take the **🏆 Whole World Challenge** — a mixed marathon across every topic with
+**3 lives** and a growing **streak**.
+
+Extras:
+
+- **Real flag pictures** — authentic public-domain flag renders (Wikimedia-
+  sourced), embedded as base64 so they stay offline. Landmarks are drawn as
+  inline SVG.
+- **Sound effects** — generated live with the Web Audio API (correct chime,
+  wrong buzz, streak sparkle, countdown ticks, victory fanfare). Toggle sound
+  with the 🔊 button; the choice is remembered.
+
+Everything lives in the single `geography-flashcards.html` file — no build step,
+no network, no accounts.
 
 ---
 
