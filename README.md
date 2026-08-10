@@ -57,31 +57,41 @@ with optional **cross-device sync** when deployed to Netlify.
 ## 🌍 World Explorer — geography flashcards & quiz (standalone)
 
 `geography-flashcards.html` is a self-contained bonus game — just **open the
-file in any browser** (no install, works fully offline). It's tuned for the
-same two explorers:
+file in any browser** (no install, works fully offline). It covers **all 195
+countries** and is tuned for the same two explorers:
 
-- **Age 6 & under** mode — big, famous places, flags and landmarks with a
-  gentle timer and friendly wording.
-- **Age 10** mode — the full challenge: continents, oceans & seas, countries,
-  capitals, languages, currencies, rivers, landmarks and flags.
+- **Age 6 & under** mode — a friendly **Famous Countries** set, big places,
+  flags and landmarks, with a gentle timer and simple wording.
+- **Age 10** mode — the full challenge across every country and continent.
+
+**The 195 Countries** — five country topics generated from real data, each
+playable for **all 195**, one **continent**, or the **Famous** set:
+
+- 🚩 **Flags** · 🏙️ **Capitals** · 💰 **Currencies** · 🗣️ **Languages** · 🧭 **Which Continent?**
+
+**Explore the Planet** — hand-written fact cards:
+
+- 🗺️ **Continents** · 🌊 **Oceans & Seas** · 🏞️ **Rivers** · 🗽 **Landmarks** · ⭐ **Amazing Earth**
 
 Each topic **teaches its cards in sets of 10** (tap to flip and reveal the
 answer), then runs a **timed multiple-choice quiz** with a score, star rating
-and a review of every answer. Pick **World Mix** for a bit of everything, or
-take the **🏆 Whole World Challenge** — a mixed marathon across every topic with
-**3 lives** and a growing **streak**.
+and a review of every answer. Or take the **🏆 Whole World Challenge** — a mixed
+marathon across the globe with **3 lives** and a growing **streak**.
 
 Extras:
 
-- **Real flag pictures** — authentic public-domain flag renders (Wikimedia-
-  sourced), embedded as base64 so they stay offline. Landmarks are drawn as
-  inline SVG.
+- **Real flag pictures** — authentic public-domain flag renders for every
+  country (Wikimedia-sourced via the `svg-country-flags` dataset), embedded as
+  base64 so they stay offline. Country data (capitals, currencies, languages,
+  continents) comes from the `world-countries` dataset.
+- **Illustrated landmark art** — the 11 landmarks are detailed inline-SVG
+  scenes (skies, suns, water, shading) — crisp and offline.
 - **Sound effects** — generated live with the Web Audio API (correct chime,
   wrong buzz, streak sparkle, countdown ticks, victory fanfare). Toggle sound
   with the 🔊 button; the choice is remembered.
 
-Everything lives in the single `geography-flashcards.html` file — no build step,
-no network, no accounts.
+Everything lives in the single `geography-flashcards.html` file (~0.75 MB) —
+no build step, no network, no accounts.
 
 ---
 
