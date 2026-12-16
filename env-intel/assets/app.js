@@ -217,7 +217,11 @@
     const idx = (v, base) => v / base * 100;
     const tgt = c.target;
     let path = null, endYear = 2030;
-    if (tgt.type === 'abs') { endYear = tgt.year; path = [[tgt.base, idx(s[tgt.base], b)], [tgt.year, idx(s[tgt.base] * (1 - tgt.cut), b)]]; }
+    if (tgt.type === 'abs') {
+      endYear = tgt.year;
+      const p0 = [tgt.base, idx(s[tgt.base], b)], p1 = [tgt.year, idx(s[tgt.base] * (1 - tgt.cut), b)];
+      path = p0[0] >= 2005 ? [p0, p1] : [[2005, p0[1] + (p1[1] - p0[1]) * (2005 - p0[0]) / (p1[0] - p0[0])], p1];
+    }
     if (tgt.type === 'cap') { endYear = tgt.year; path = [[last, idx(s[last], b)], [tgt.year, idx(tgt.value, b)]]; }
     endYear = Math.max(endYear, 2030);
     // trend if unchanged: linear fit 2015..last
@@ -246,8 +250,10 @@
       svg += '<path class="gapband" d="M' + X(last) + ' ' + Y(lastIdx) + ' L' + X(endYear) + ' ' + Y(trendEnd) + ' L' + X(endYear) + ' ' + Y(tEnd) + ' L' + X(last) + ' ' + Y(tAt(last)) + ' Z"/>';
       svg += '<path class="tgt" d="' + line(path) + '"/>';
       svg += '<path class="trend" d="' + line(tr) + '"/>';
-      svg += '<text x="' + (X(endYear) + 8) + '" y="' + (Y(tEnd) + 4) + '" style="fill:var(--ink);font-weight:600">NDC path</text><text x="' + (X(endYear) + 8) + '" y="' + (Y(tEnd) + 19) + '">' + Math.round(tEnd) + ' in ' + endYear + '</text>';
-      svg += '<text x="' + (X(endYear) + 8) + '" y="' + (Y(trendEnd) + 4) + '" style="fill:var(--series-1);font-weight:600">Trend if unchanged</text><text x="' + (X(endYear) + 8) + '" y="' + (Y(trendEnd) + 19) + '">' + Math.round(trendEnd) + ' (judgement)</text>';
+      let yT = Y(tEnd), yR = Y(trendEnd);
+      if (Math.abs(yT - yR) < 38) { const mid = (yT + yR) / 2, up = yT < yR; yT = mid + (up ? -19 : 19); yR = mid + (up ? 19 : -19); }
+      svg += '<text x="' + (X(endYear) + 8) + '" y="' + (yT + 4) + '" style="fill:var(--ink);font-weight:600">NDC path</text><text x="' + (X(endYear) + 8) + '" y="' + (yT + 19) + '">' + Math.round(tEnd) + ' in ' + endYear + '</text>';
+      svg += '<text x="' + (X(endYear) + 8) + '" y="' + (yR + 4) + '" style="fill:var(--series-1);font-weight:600">Trend if unchanged</text><text x="' + (X(endYear) + 8) + '" y="' + (yR + 19) + '">' + Math.round(trendEnd) + ' (judgement)</text>';
     }
     svg += '<path class="line drawn" style="stroke:var(--series-2);--len:' + plen(ps) + '" d="' + line(ps) + '"/>';
     svg += '<path class="line drawn" style="stroke:var(--series-1);stroke-width:3.5;--len:' + plen(cs) + '" d="' + line(cs) + '"/>';
@@ -320,7 +326,7 @@
     $('#drivers-h').textContent = 'How the ' + (d.id === 'oil' ? 'oil and Hormuz shock' : d.name.toLowerCase()) + ' moves ' + c.name;
     let ch, im;
     if (d.id === 'oil') { ch = imp.oil.ch; im = imp.oil.im.split(',').map(s => s.split('|')); }
-    else { ch = null; im = imp[d.id].split(',').map(k => [k, '']); }
+    else { const lg = E.driverLogic[d.id]; ch = lg.ch; im = imp[d.id].split(',').map((k, i) => [k, k === 'n' ? '' : lg.why[i]]); }
     const W = 1180, H = 470, x0 = 30, x1 = 330, x2 = 790, nodeW = 250;
     let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Flow from ' + esc(d.name) + ' through channels to the seven focus areas in ' + esc(c.name) + '">';
     const dY = H / 2;
@@ -358,7 +364,7 @@
     $('#matrix-title').textContent = esc(d.name) + ': net effect on each focus area, all 8 markets';
     let m = '<thead><tr><th></th>' + AREA.map(a => '<th>' + esc(a.short) + '</th>').join('') + '</tr></thead><tbody>';
     E.countries.forEach(cc => {
-      const codes = d.id === 'oil' ? E.impacts[cc.id].oil.im.split(',').map(s => s.split('|')) : E.impacts[cc.id][d.id].split(',').map(k => [k, '']);
+      const codes = d.id === 'oil' ? E.impacts[cc.id].oil.im.split(',').map(s => s.split('|')) : E.impacts[cc.id][d.id].split(',').map((k, i) => [k, k === 'n' ? '' : E.driverLogic[d.id].why[i]]);
       m += '<tr><th class="rowh">' + esc(cc.name) + '</th>' + codes.map((e, i) => '<td class="' + e[0] + '" data-tip="' + esc('<b>' + cc.name + ' · ' + AREA[i].name + '</b><br>' + FX[e[0]] + (e[1] ? ': ' + e[1] : '')) + '">' + ({ a: '▲', s: '▼', m: '◆', n: '·' })[e[0]] + '<span class="sr-only"> ' + FX[e[0]] + '</span></td>').join('') + '</tr>';
     });
     $('#matrix').innerHTML = m + '</tbody>';

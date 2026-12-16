@@ -102,7 +102,7 @@ window.EI = (function () {
     {
       id: 'KAZ', name: 'Kazakhstan', kind: 'Prospect', peer: 'UZB', grid: 'D,A,Dt,D,A,A,A',
       headline: 'Has a carbon market and a 2060 goal, but emissions sit 3% above 1990 against a 15% cut by 2030.',
-      target: { type: 'abs', base: 1990, year: 2030, cut: 0.15, label: '15% below 1990 by 2030 (unconditional NDC)', src: 'ndcreg' },
+      target: { type: 'abs', base: 1990, year: 2030, cut: 0.15, label: '15% below 1990 by 2030, unconditional NDC', src: 'ndcreg' },
       powerTarget: null,
       areas: [
         ['15% below 1990 by 2030; carbon neutral by 2060', 'Emissions 324 Mt in 2024, above 1990; coal dominates power', 'Uzbekistan has no absolute cap', 'owid_ghg'],
@@ -235,6 +235,16 @@ window.EI = (function () {
     IRQ: { oil: { ch: [['Export disruption', 0, 'Basra exports must pass Hormuz'], ['Fiscal stress', 0, 'Budget depends on oil volumes'], ['Power shortages', 0, 'Gas and power imports disrupted']], im: 's|Flaring capture delayed by fiscal stress,s|Adaptation spending squeezed,n|Little direct link,n|Little direct link,n|Little direct link,s|More diesel generators,s|Water projects delayed' }, cbam: 'n,n,n,n,n,n,n', tech: 'a,n,n,n,n,a,a', ai: 'n,n,n,n,n,n,n' }
   };
 
+  /* Channels and reasons for the three structural drivers (same logic in every market; codes vary by market) */
+  const driverLogic = {
+    cbam: { ch: [['Export competitiveness', 0, 'Steel, aluminium, cement and fertiliser exports to the EU pay a carbon cost'], ['Carbon pricing pressure', 1, 'A domestic carbon price keeps the revenue at home']],
+      why: ['Plant-level decarbonisation and MRV become urgent for exporters', 'No direct link', 'No direct link', 'No direct link', 'Scrap and recycled metal gain value', 'Cleaner furnaces cut industrial pollution', 'No direct link'] },
+    tech: { ch: [['Capital cost', 0, 'Cheaper solar, wind, batteries and electrolysers'], ['Investment appetite', 1, 'Better returns on clean projects']],
+      why: ['Cheaper solar and storage speed power targets', 'Affordable solar cooling and early-warning sensors', 'No direct link', 'No direct link', 'A wave of panel waste arrives in the 2030s', 'Electric buses and two-wheelers cut urban PM2.5', 'Solar-powered pumping and desalination get cheaper'] },
+    ai: { ch: [['Power demand', 1, 'Data centres add new load'], ['Investment appetite', 1, 'Tech buyers sign clean power deals']],
+      why: ['Clean power deals grow, but new load can extend gas or coal', 'No direct link', 'No direct link', 'No direct link', 'More e-waste', 'Depends on which fuel meets the new load', 'Cooling competes for scarce water'] }
+  };
+
   const scenarios = [
     { id: 'S1', name: 'Windfall transition', x: 1, y: 1, desc: 'High oil, strong policy. Gulf windfalls fund clean energy and resilience at scale.', sells: 'Capital programme design, giga-project delivery, transition investment strategy' },
     { id: 'S2', name: 'Security first', x: 1, y: 0, desc: 'High oil, weak policy. Energy and water security trump climate; resilience gets funded, targets slip.', sells: 'Resilience of water and power, energy security strategy, CBAM defence for exporters' },
@@ -254,5 +264,5 @@ window.EI = (function () {
     ]
   };
 
-  return { sources, areas, enablers, countries, opportunities, pulse, drivers, impacts, scenarios, reading, asOf: '16 Dec 2026', week: 'Week of 14 Dec 2026' };
+  return { driverLogic, sources, areas, enablers, countries, opportunities, pulse, drivers, impacts, scenarios, reading, asOf: '16 Dec 2026', week: 'Week of 14 Dec 2026' };
 })();
