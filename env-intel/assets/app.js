@@ -52,7 +52,7 @@
     const total = E.countries.length * AREA.length;
     $('#hero-eyebrow').textContent = 'Weekly pulse · ' + E.week + ' · data as of ' + E.asOf + ' · provisional ratings';
     $('#hero-title').textContent = 'Only ' + counts.O + ' of ' + total + ' focus areas are on track. The other ' + (total - counts.O) + ' are where the pitches are.';
-    $('#hero-lede').innerHTML = 'Across 8 markets, <b>' + counts.A + '</b> focus areas lack a quantified, dated target (ambition gaps) and <b>' + counts.D + '</b> have one that is off track (delivery gaps). Iraq and Central Asia need targets; the UAE, Saudi Arabia, Qatar and India need delivery. <b>' + (total - nJ) + '</b> ratings rest on a cited target document; <b>' + nJ + '</b> are desk calls, mostly "no target found" after an NDC review, marked J.';
+    $('#hero-lede').innerHTML = 'Across 8 markets, <b>' + counts.A + '</b> focus areas lack a quantified, dated target (ambition gaps) and <b>' + counts.D + '</b> have one that is off track (delivery gaps). Iraq and Uzbekistan need targets; the UAE, Saudi Arabia, Qatar and India need delivery. <b>' + (total - nJ) + '</b> ratings rest on a cited target document; <b>' + nJ + '</b> are desk calls, mostly "no target found" after an NDC review, marked J.';
     const k = [
       ['none', counts.A, 'Ambition gaps · no or weak target'],
       ['off', counts.D, 'Delivery gaps · target off track'],
