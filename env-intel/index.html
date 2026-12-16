@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Environmental Intelligence · Weekly pulse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body class="ei-root">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="band">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 20c4-1 7-4 8-11 3 5 3 10-1 13-2 1.5-5 1.5-7-2z" fill="currentColor" opacity=".9"/><path d="M8 24c3-3 6-5 9-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <div>
+          <div class="brand__name">Environmental Intelligence</div>
+          <div class="brand__sub">8 markets · 7 focus areas · 6 enablers</div>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Sections">
+        <a href="#pulse">This week</a>
+        <a href="#global">Global view</a>
+        <a href="#national">National view</a>
+        <a href="#drivers">Drivers</a>
+        <a href="#scenarios">Scenarios</a>
+        <a href="#method">Method</a>
+      </nav>
+      <div class="topbar__meta"><span class="badge-internal">Internal only</span></div>
+    </div>
+
+    <div class="hero">
+      <div class="hero__text">
+        <div class="ei-eyebrow on-forest-muted" id="hero-eyebrow">Weekly pulse</div>
+        <h1 class="hero__title" id="hero-title">Most of the gaps are missing targets, not missed ones.</h1>
+        <p class="hero__lede" id="hero-lede"></p>
+      </div>
+      <div class="hero__kpis" id="hero-kpis"></div>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+  <section id="pulse" class="section section--first" aria-labelledby="pulse-h">
+    <div class="grid-12">
+      <div class="ei-card col-8 ei-rise" style="--i:0">
+        <div class="card-head">
+          <div>
+            <div class="ei-eyebrow">Pitch radar</div>
+            <h2 id="pulse-h" class="h2">Five pitches to take to partners this week</h2>
+            <p class="muted">Ranked by gap size, how close the trigger is and our access. Size of prize is judgement.</p>
+          </div>
+        </div>
+        <ol class="radar" id="radar"></ol>
+      </div>
+      <div class="ei-card col-4 ei-rise" style="--i:1">
+        <div class="ei-eyebrow">What changed</div>
+        <h2 class="h2">Five signals since the last pulse</h2>
+        <ul class="timeline" id="timeline"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="global" class="section" aria-labelledby="global-h">
+    <div class="section-head">
+      <div class="ei-eyebrow">Global view</div>
+      <h2 id="global-h" class="display-l"></h2>
+      <p class="muted lead">Each market is judged against its own target, the global goal and its peers. Click a country or any cell to drill down.</p>
+    </div>
+    <div class="grid-12">
+      <div class="ei-card col-5 ei-rise map-card">
+        <div class="card-head card-head--row">
+          <div>
+            <div class="ei-eyebrow">Map</div>
+            <h3 class="h3" id="map-title">Number of gaps by market</h3>
+          </div>
+          <label class="select">
+            <span class="sr-only">Colour the map by</span>
+            <select id="map-mode"></select>
+          </label>
+        </div>
+        <div class="map-wrap"><svg class="ei-map" id="map" viewBox="0 0 1000 700" role="img" aria-label="Map of the eight focus markets"></svg></div>
+        <div class="legend" id="map-legend"></div>
+        <div class="detail" id="cell-detail" aria-live="polite"></div>
+      </div>
+      <div class="ei-card col-7 ei-rise">
+        <div class="card-head card-head--row">
+          <div>
+            <div class="ei-eyebrow">Gap grid</div>
+            <h3 class="h3">8 markets × 7 focus areas</h3>
+          </div>
+          <div class="legend legend--status">
+            <span class="ei-status ei-status--none"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>No target · ambition gap</span></span>
+            <span class="ei-status ei-status--off"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 4v5M8 11.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Off track · delivery gap</span>
+            <span class="ei-status ei-status--on"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.5l2.5 2.5L12 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>On track</span>
+          </div>
+        </div>
+        <div class="gridtable-wrap"><table class="gridtable" id="gridtable"></table></div>
+        <p class="footnote">Dashed outline: thin public data, rating provisional. Amber dot: a pitch is open on this cell. Click a cell to see its evidence in the panel under the map.</p>
+      </div>
+      <div class="ei-card col-12 ei-rise">
+        <div class="card-head card-head--row">
+          <div>
+            <div class="ei-eyebrow">Clean power race</div>
+            <h3 class="h3" id="power-title">Low-carbon share of electricity generation, latest year, against national goals</h3>
+          </div>
+        </div>
+        <div id="power-chart" class="chart"></div><div class="scroll-hint">Swipe sideways to see the full chart</div>
+        <details class="tableview"><summary>Table view</summary><div id="power-table"></div></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="national" class="section" aria-labelledby="national-h">
+    <div class="section-head">
+      <div class="ei-eyebrow">National view</div>
+      <h2 id="national-h" class="display-l">One market, the same framework</h2>
+      <div class="chips" id="country-chips" role="tablist" aria-label="Choose a market"></div>
+    </div>
+    <div id="national-body"></div>
+  </section>
+
+  <section id="drivers" class="section" aria-labelledby="drivers-h">
+    <div class="section-head">
+      <div class="ei-eyebrow">Macro drivers · directional judgement</div>
+      <h2 id="drivers-h" class="display-l">How the oil shock moves each focus area</h2>
+      <p class="muted lead">Each driver works through economic channels that speed up, slow down or pull both ways on the seven focus areas. Pick a driver and a market.</p>
+    </div>
+    <div class="ei-card ei-rise">
+      <div class="controls">
+        <div class="chips" id="driver-chips" aria-label="Choose a driver"></div>
+        <div class="chips chips--small" id="driver-country-chips" aria-label="Choose a market"></div>
+      </div>
+      <p class="driver-now" id="driver-now"></p>
+      <div id="flow" class="flow"></div><div class="scroll-hint">Swipe sideways to see the full flow</div>
+      <div class="legend" id="flow-legend"></div>
+    </div>
+    <div class="ei-card ei-rise matrix-card">
+      <div class="ei-eyebrow">All markets at a glance</div>
+      <h3 class="h3" id="matrix-title"></h3>
+      <div class="gridtable-wrap"><table class="matrix" id="matrix"></table></div>
+    </div>
+  </section>
+
+  <section id="scenarios" class="section" aria-labelledby="scen-h">
+    <div class="section-head">
+      <div class="ei-eyebrow">Scenarios · current signal reading</div>
+      <h2 id="scen-h" class="display-l">We read the world as Security first, edging toward Drift</h2>
+      <p class="muted lead">Two uncertainties: the oil price and policy momentum. We show where the signals point today, not probabilities.</p>
+    </div>
+    <div class="grid-12">
+      <div class="ei-card col-7 ei-rise">
+        <div id="quad" class="quad"></div>
+      </div>
+      <div class="ei-card col-5 ei-rise">
+        <div class="ei-eyebrow">Signposts we watch</div>
+        <h3 class="h3">Why the dot sits where it does</h3>
+        <ul class="signposts" id="signposts"></ul>
+      </div>
+      <div class="ei-card col-12 ei-rise">
+        <div class="ei-eyebrow">Stress test</div>
+        <h3 class="h3">Which pitches hold in every scenario</h3>
+        <div class="gridtable-wrap"><table class="robust" id="robust"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="method" class="section" aria-labelledby="method-h">
+    <div class="section-head">
+      <div class="ei-eyebrow">Method and sources</div>
+      <h2 id="method-h" class="display-l">Every number is public, cited and dated</h2>
+    </div>
+    <div class="grid-12">
+      <div class="ei-card col-4 ei-rise">
+        <h3 class="h3">How ratings work</h3>
+        <ul class="plain">
+          <li><b>Ambition gap:</b> no quantified target, or a target that allows emissions or pressure to grow.</li>
+          <li><b>Delivery gap:</b> a target exists and the latest public data sits off its straight-line path.</li>
+          <li><b>On track:</b> a target exists and the latest data sits on or ahead of its path.</li>
+          <li>Ratings are provisional OW judgement from public sources, December 2026. Each cell shows its evidence and source.</li>
+          <li>Emissions are total GHG excluding land use. Where an NDC uses a national inventory, we apply its % cut to the OWID series, so paths are indicative.</li>
+          <li>Indicators pass a 7-rule data gate: official source, published method, URL and year, reproducible, coverage stated, licence allows internal commercial use, tied to a target and a buyer.</li>
+        </ul>
+      </div>
+      <div class="ei-card col-8 ei-rise">
+        <h3 class="h3">Indicator shortlist (36) and data gate</h3>
+        <div class="gridtable-wrap ind-wrap"><table class="indtable" id="indtable"></table></div>
+      </div>
+      <div class="ei-card col-12 ei-rise">
+        <h3 class="h3">Sources cited on this page</h3>
+        <ol class="sources" id="sources"></ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__row">
+    <span>Environmental Intelligence · internal only · not for client distribution</span>
+    <span id="foot-asof"></span>
+  </div>
+</footer>
+
+<div class="ei-tip" id="tip" role="tooltip"></div>
+
+<script src="assets/geo.js"></script>
+<script src="assets/owid.js"></script>
+<script src="assets/indicators.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
