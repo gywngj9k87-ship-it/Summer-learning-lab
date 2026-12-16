@@ -297,3 +297,11 @@ body { overflow-x: hidden; }
 }
 .scroll-hint { display: none; font-size: 12px; color: var(--ink-muted); margin-top: 6px; }
 @media (max-width: 760px) { .scroll-hint { display: block; } }
+.ei-cell .jm { position: absolute; left: 4px; bottom: 2px; font: 700 10px/1 var(--font-sans); opacity: .85; }
+.jtag, .dtag { font: 600 11px/14px var(--font-sans); border-radius: var(--radius-pill); padding: 3px 8px; }
+.jtag { background: var(--surface-sunken); color: var(--ink); border: 1px dashed var(--line-strong); }
+.dtag { background: var(--mint-100); color: var(--ink); }
+.pitch__side { display: flex; flex-direction: column; gap: 2px; align-items: flex-end; max-width: 240px; }
+.pitch__size { font-family: var(--font-display); font-weight: 600; font-size: 15px; line-height: 19px; text-align: right; }
+@media (max-width: 720px) { .pitch__side { align-items: flex-start; max-width: none; } .pitch__size { text-align: left; } }
+.chart .gapband.ok { fill: var(--status-on); opacity: .12; }

@@ -26,10 +26,12 @@
     const tip = esc(s.label) + (extra ? ' · ' + esc(extra) : '') + (s.url ? '' : '');
     return '<a class="src" href="#src-' + key + '" data-tip="' + tip + '" aria-label="Source: ' + esc(s.label) + '">' + srcIndex[key] + '</a>';
   }
+  function srcTip(key) { const s = E.sources[key]; if (!s) return ''; return '<span class="src" data-tip="' + esc(s.label) + '">' + srcIndex[key] + '</span>'; }
   function gapPill(k) { return '<span class="pill-gap pill-gap--' + k + '">' + ICON[k] + '<span>' + ST[k].gap + '</span></span>'; }
   function statusPill(k, thin) { return '<span class="ei-status ei-status--' + ST[k].cls + '">' + ICON[k] + '<span>' + ST[k].label + (thin ? ' · thin data' : '') + '</span></span>'; }
   const parse = c => c.grid.split(',').map(x => ({ k: x[0], thin: x.includes('t') }));
-  E.countries.forEach(c => { c.cells = parse(c); });
+  E.countries.forEach(c => { c.cells = parse(c); c.cells.forEach((x, i) => { const d = c.areas[i]; x.j = d[4] === 'J' || d[3] === 'judgement'; }); });
+  const nJ = E.countries.reduce((a, c) => a + c.cells.filter(x => x.j).length, 0);
   const counts = { A: 0, D: 0, O: 0 };
   E.countries.forEach(c => c.cells.forEach(x => counts[x.k]++));
   const caseKey = {}; E.opportunities.forEach(o => { caseKey[o.c + '-' + o.area] = o; });
@@ -48,9 +50,9 @@
   /* ---------- Hero ---------- */
   function hero() {
     const total = E.countries.length * AREA.length;
-    $('#hero-eyebrow').textContent = 'Weekly pulse · ' + E.week + ' · provisional ratings';
-    $('#hero-title').textContent = 'Half the map has no real target. That is where the pitches are.';
-    $('#hero-lede').innerHTML = 'Across 8 markets and 7 focus areas, <b>' + counts.A + ' of ' + total + '</b> cells are ambition gaps and <b>' + counts.D + '</b> are delivery gaps. Only <b>' + counts.O + '</b> are on track. Iraq, Qatar and Central Asia need targets; the UAE, Saudi Arabia and India need delivery.';
+    $('#hero-eyebrow').textContent = 'Weekly pulse · ' + E.week + ' · data as of ' + E.asOf + ' · provisional ratings';
+    $('#hero-title').textContent = 'Only ' + counts.O + ' of ' + total + ' focus areas are on track. The other ' + (total - counts.O) + ' are where the pitches are.';
+    $('#hero-lede').innerHTML = 'Across 8 markets, <b>' + counts.A + '</b> focus areas lack a quantified, dated target (ambition gaps) and <b>' + counts.D + '</b> have one that is off track (delivery gaps). Iraq and Central Asia need targets; the UAE, Saudi Arabia, Qatar and India need delivery. <b>' + (total - nJ) + '</b> ratings rest on a cited target document; <b>' + nJ + '</b> are desk calls, mostly "no target found" after an NDC review, marked J.';
     const k = [
       ['none', counts.A, 'Ambition gaps · no or weak target'],
       ['off', counts.D, 'Delivery gaps · target off track'],
@@ -70,9 +72,9 @@
       return '<li><button class="pitch" data-go="' + o.c + '" data-area="' + o.area + '" aria-label="Open ' + esc(c.name) + ' national view: ' + esc(o.title) + '">' +
         '<span class="pitch__rank">' + o.rank + '</span>' +
         '<span><span class="pitch__title">' + esc(o.title) + '</span>' +
-        '<span class="pitch__meta"><span class="ctag">' + esc(c.name) + ' · ' + c.kind + '</span>' + gapPill(o.gap) + '<span>' + esc(a.short) + '</span></span>' +
+        '<span class="pitch__meta"><span class="ctag">' + esc(c.name) + ' · ' + c.kind + '</span>' + gapPill(o.gap) + (o.gapNote ? '<span>' + esc(o.gapNote) + '</span>' : '') + '<span>' + esc(a.short) + '</span></span>' +
         '<span class="pitch__meta"><span><b>Buyer</b> ' + esc(o.buyer) + '</span><span><b>Next</b> ' + esc(o.next) + '</span></span></span>' +
-        '<span class="pitch__side"><span class="pitch__when">' + esc(o.when) + '</span><br><span class="pitch__prize">' + esc(o.trigger) + '</span><br><span class="pitch__prize">Prize: <b>' + o.prize + '</b> (judgement)</span></span>' +
+        '<span class="pitch__side"><span class="pitch__size">' + esc(o.size) + srcTip(o.src) + '</span><span class="pitch__prize">' + esc(o.when) + ' · ' + esc(o.trigger) + '</span><span class="pitch__prize">Prize: <b>' + o.prize + '</b> (judgement)</span></span>' +
         '</button></li>';
     }).join('');
     $('#timeline').innerHTML = E.pulse.map(p => '<li class="' + (p.fresh ? 'is-fresh' : '') + '"><div class="tl__date">' + p.date + ' 2026 <span class="ctag">' + esc(p.tag) + '</span>' + srcRef(p.src) + '</div><div class="tl__title">' + esc(p.title) + '</div><div class="tl__text">' + esc(p.text) + '</div><div class="tl__so">' + esc(p.so) + '</div></li>').join('');
@@ -143,7 +145,7 @@
       c.cells.forEach((x, ci) => {
         const sel = state.cell.r === ri && state.cell.c === ci ? ' is-sel' : '';
         const pitch = caseKey[c.id + '-' + AREA[ci].id];
-        h += '<td><button class="ei-cell ei-cell--' + ST[x.k].cls + (x.thin ? ' is-thin' : '') + sel + ' ei-pop" style="--i:' + (ri * 7 + ci) + '" data-r="' + ri + '" data-ci="' + ci + '" aria-label="' + esc(c.name + ', ' + AREA[ci].name + ': ' + ST[x.k].label + (x.thin ? ', thin data' : '') + (pitch ? ', pitch open' : '')) + '" data-tip="' + esc('<b>' + c.name + ' · ' + AREA[ci].name + '</b><br>' + ST[x.k].label + ' · ' + ST[x.k].gap.toLowerCase() + (x.thin ? '<br>Thin data, provisional' : '') + (pitch ? '<br>Pitch: ' + pitch.title : '')) + '">' + ICON[x.k] + (pitch ? '<span class="dot"></span>' : '') + '</button></td>';
+        h += '<td><button class="ei-cell ei-cell--' + ST[x.k].cls + (x.thin ? ' is-thin' : '') + sel + ' ei-pop" style="--i:' + (ri * 7 + ci) + '" data-r="' + ri + '" data-ci="' + ci + '" aria-label="' + esc(c.name + ', ' + AREA[ci].name + ': ' + ST[x.k].label + (x.thin ? ', thin data' : '') + (x.j ? ', desk judgement' : '') + (pitch ? ', pitch open' : '')) + '" data-tip="' + esc('<b>' + c.name + ' · ' + AREA[ci].name + '</b><br>' + ST[x.k].label + ' · ' + ST[x.k].gap.toLowerCase() + (x.thin ? '<br>Thin data, provisional' : '') + (x.j ? '<br>J: desk judgement' : '<br>Rests on a cited document') + (pitch ? '<br>Pitch: ' + pitch.title : '')) + '">' + ICON[x.k] + (pitch ? '<span class="dot"></span>' : '') + (x.j ? '<span class="jm" aria-hidden="true">J</span>' : '') + '</button></td>';
       });
       h += '<td class="tot ei-num">' + gapCount(c) + '/7</td></tr>';
     });
@@ -168,7 +170,7 @@
   function cellDetail() {
     const c = E.countries[state.cell.r], ci = state.cell.c, x = c.cells[ci], a = AREA[ci], d = c.areas[ci];
     const pitch = caseKey[c.id + '-' + a.id];
-    $('#cell-detail').innerHTML = '<div class="detail__head"><span class="detail__title">' + esc(c.name) + ' · ' + esc(a.name) + '</span>' + statusPill(x.k, x.thin) + '</div>' +
+    $('#cell-detail').innerHTML = '<div class="detail__head"><span class="detail__title">' + esc(c.name) + ' · ' + esc(a.name) + '</span>' + statusPill(x.k, x.thin) + (x.j ? '<span class="jtag">J · desk judgement</span>' : '<span class="dtag">Cited document</span>') + '</div>' +
       '<dl class="kv"><dt>Target</dt><dd>' + esc(d[0]) + srcRef(d[3]) + '</dd><dt>Progress</dt><dd>' + esc(d[1]) + '</dd><dt>Versus peers</dt><dd>' + esc(d[2]) + '</dd>' +
       '<dt>Pitch</dt><dd>' + (pitch ? '<b>' + esc(pitch.title) + '</b>' : 'None open yet. One opens when a trigger appears.') + '</dd></dl>' +
       '<button class="linkbtn" data-go="' + c.id + '" data-area="' + a.id + '">Open ' + esc(c.name) + ' national view →</button>';
@@ -176,33 +178,29 @@
 
   /* ---------- Power chart ---------- */
   function powerChart() {
-    const rows = E.countries.map(c => ({ c, v: O[c.id].lc[1], y: O[c.id].lc[0], t: c.powerTarget })).sort((a, b) => b.v - a.v);
-    const W = 1180, rowH = 36, top = 30, left = 130, right = 40, H = top + rows.length * rowH + 30;
+    const rows = E.countries.map(c => ({ c, v: O[c.id].lc[1], y: O[c.id].lc[0], g: c.powerGoal })).sort((a, b) => b.v - a.v);
+    const W = 1180, rowH = 40, top = 30, left = 130, right = 470, H = top + rows.length * rowH + 30;
     const x = v => left + (W - left - right) * v / 100;
     let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Low-carbon share of electricity by market">';
     [0, 25, 50, 75, 100].forEach(v => { s += '<line class="grid" x1="' + x(v) + '" x2="' + x(v) + '" y1="' + (top - 8) + '" y2="' + (H - 24) + '"/><text x="' + x(v) + '" y="' + (H - 6) + '" text-anchor="middle">' + v + '%</text>'; });
     const w = O.WLD.lc[1];
-    s += '<line class="tgt" x1="' + x(w) + '" x2="' + x(w) + '" y1="' + (top - 14) + '" y2="' + (H - 24) + '" style="stroke:var(--ink-muted)"/><text x="' + (x(w) + 6) + '" y="' + (top - 16) + '">World ' + w + '% (' + O.WLD.lc[0] + ')</text>';
+    s += '<line class="tgt" x1="' + x(w) + '" x2="' + x(w) + '" y1="' + (top - 14) + '" y2="' + (H - 24) + '" style="stroke:var(--ink-muted)"/><text x="' + (x(w) + 6) + '" y="' + (top - 16) + '">World ' + w + '% (' + O.WLD.lc[0] + ')</text><text x="' + (x(100) + 24) + '" y="' + (top - 16) + '" style="font-weight:600;fill:var(--ink)">National goal and its basis</text>';
     rows.forEach((r, i) => {
       const y = top + i * rowH;
-      const tip = '<b>' + r.c.name + '</b>: ' + r.v + '% low-carbon generation (' + r.y + ')' + (r.t ? '<br>Goal: ' + r.t.label : '<br>No generation-share goal charted') + '<span class=tsrc>Our World in Data energy data (Ember, Energy Institute), ' + r.y + '</span>';
+      const tip = '<b>' + r.c.name + '</b>: ' + r.v + '% low-carbon share of ' + r.y + ' generation' + (r.g ? '<br>Goal: ' + r.g.text + '<br>Goal basis: ' + r.g.basis : '<br>No power-share goal found') + '<span class=tsrc>Bar: Our World in Data energy data (Ember, Energy Institute), ' + r.y + '</span>';
       s += '<text class="lbl" x="' + (left - 12) + '" y="' + (y + 17) + '" text-anchor="end">' + esc(r.c.name) + '</text>';
       s += '<rect x="' + left + '" y="' + (y + 4) + '" width="' + (x(100) - left) + '" height="18" rx="9" fill="var(--surface-sunken)"/>';
       s += '<rect class="bar" style="animation-delay:' + (i * 60) + 'ms" x="' + left + '" y="' + (y + 4) + '" width="' + Math.max(4, x(r.v) - left) + '" height="18" rx="9" fill="' + (r.c.id === state.country ? 'var(--series-1)' : 'var(--seq-400)') + '"/>';
-      const vx = r.t && Math.abs(x(r.t.v) - x(r.v)) < 56 && x(r.t.v) > x(r.v) ? x(r.t.v) + 8 : x(r.v) + 8;
-      s += '<text x="' + vx + '" y="' + (y + 17) + '" class="lbl ei-num">' + r.v + '%</text>';
-      if (r.t) {
-        s += '<line x1="' + x(r.t.v) + '" x2="' + x(r.t.v) + '" y1="' + y + '" y2="' + (y + 26) + '" stroke="var(--target-line)" stroke-width="2.5"/>';
-        const gap = r.t.v - r.v;
-        s += '<text x="' + (x(100) - 10) + '" y="' + (y + 17) + '" text-anchor="end" style="fill:var(--ink);font-weight:600">' + (r.t.capacity ? 'Goal ' + r.t.v + '% of capacity, met 2025' : (gap > 0 ? 'Goal ' + r.t.v + '% by ' + r.t.year + ' · ' + Math.round(gap) + ' pts to go' : 'Goal met')) + '</text>';
-      }
+      s += '<text x="' + (x(r.v) + 8) + '" y="' + (y + 18) + '" class="lbl ei-num">' + r.v + '%</text>';
+      const gx = x(100) + 24;
+      s += r.g ? '<text x="' + gx + '" y="' + (y + 12) + '" style="fill:var(--ink);font-weight:600">' + esc(r.g.text.length > 64 ? r.g.text.slice(0, 62) + '…' : r.g.text) + '</text><text x="' + gx + '" y="' + (y + 28) + '" style="font-size:11px">Goal basis: ' + esc(r.g.basis) + '</text>' : '<text x="' + gx + '" y="' + (y + 18) + '">No power-share goal found</text>';
       s += '<rect class="hit" x="0" y="' + y + '" width="' + W + '" height="' + rowH + '" data-tip="' + esc(tip) + '" data-go-soft="' + r.c.id + '"/>';
     });
     s += '</svg>';
     $('#power-chart').innerHTML = s;
     const sau = O.SAU.lc[1];
-    $('#power-title').innerHTML = 'Saudi Arabia gets ' + sau + '% of its power from low-carbon sources against a 50% goal for 2030; Turkey leads at ' + O.TUR.lc[1] + '%' + srcRef('owid_power', 'latest year') + srcRef('sau_ndc');
-    $('#power-table').innerHTML = '<table class="simple"><thead><tr><th>Market</th><th>Low-carbon share</th><th>Year</th><th>Goal</th></tr></thead><tbody>' + rows.map(r => '<tr><td>' + esc(r.c.name) + '</td><td>' + r.v + '%</td><td>' + r.y + '</td><td>' + (r.t ? esc(r.t.label) : '–') + '</td></tr>').join('') + '</tbody></table>';
+    $('#power-title').innerHTML = 'Saudi Arabia was ' + sau + '% low-carbon in 2024 generation, but 18.8 GW installed by August 2026 means the share is rising fast; Turkey leads at ' + O.TUR.lc[1] + '%' + srcRef('owid_power', 'latest year') + srcRef('sau_188');
+    $('#power-table').innerHTML = '<table class="simple"><thead><tr><th>Market</th><th>Low-carbon share</th><th>Year</th><th>Goal</th></tr></thead><tbody>' + rows.map(r => '<tr><td>' + esc(r.c.name) + '</td><td>' + r.v + '%</td><td>' + r.y + '</td><td>' + (r.g ? esc(r.g.text + ' (basis: ' + r.g.basis + ')') : '–') + '</td></tr>').join('') + '</tbody></table>';
   }
 
   /* ---------- National view ---------- */
@@ -219,8 +217,13 @@
     let path = null, endYear = 2030;
     if (tgt.type === 'abs') {
       endYear = tgt.year;
-      const p0 = [tgt.base, idx(s[tgt.base], b)], p1 = [tgt.year, idx(s[tgt.base] * (1 - tgt.cut), b)];
-      path = p0[0] >= 2005 ? [p0, p1] : [[2005, p0[1] + (p1[1] - p0[1]) * (2005 - p0[0]) / (p1[0] - p0[0])], p1];
+      if (tgt.inv && tgt.inv.latestVal) {
+        const need = tgt.inv.baseVal * (1 - tgt.cut) / tgt.inv.latestVal;
+        path = [[last, idx(s[last], b)], [tgt.year, idx(s[last], b) * need]];
+      } else {
+        const p0 = [tgt.base, idx(s[tgt.base], b)], p1 = [tgt.year, idx(s[tgt.base] * (1 - tgt.cut), b)];
+        path = p0[0] >= 2005 ? [p0, p1] : [[2005, p0[1] + (p1[1] - p0[1]) * (2005 - p0[0]) / (p1[0] - p0[0])], p1];
+      }
     }
     if (tgt.type === 'cap') { endYear = tgt.year; path = [[last, idx(s[last], b)], [tgt.year, idx(tgt.value, b)]]; }
     endYear = Math.max(endYear, 2030);
@@ -247,12 +250,12 @@
       const tEnd = path[1][1];
       const tr = [[last, lastIdx], [endYear, trendEnd]];
       const tAt = yr => yr <= path[0][0] ? path[0][1] : path[0][1] + (path[1][1] - path[0][1]) * (yr - path[0][0]) / (path[1][0] - path[0][0]);
-      svg += '<path class="gapband" d="M' + X(last) + ' ' + Y(lastIdx) + ' L' + X(endYear) + ' ' + Y(trendEnd) + ' L' + X(endYear) + ' ' + Y(tEnd) + ' L' + X(last) + ' ' + Y(tAt(last)) + ' Z"/>';
+      svg += '<path class="gapband' + (trendEnd <= tEnd ? ' ok' : '') + '" d="M' + X(last) + ' ' + Y(lastIdx) + ' L' + X(endYear) + ' ' + Y(trendEnd) + ' L' + X(endYear) + ' ' + Y(tEnd) + ' L' + X(last) + ' ' + Y(tAt(last)) + ' Z"/>';
       svg += '<path class="tgt" d="' + line(path) + '"/>';
       svg += '<path class="trend" d="' + line(tr) + '"/>';
       let yT = Y(tEnd), yR = Y(trendEnd);
       if (Math.abs(yT - yR) < 38) { const mid = (yT + yR) / 2, up = yT < yR; yT = mid + (up ? -19 : 19); yR = mid + (up ? 19 : -19); }
-      svg += '<text x="' + (X(endYear) + 8) + '" y="' + (yT + 4) + '" style="fill:var(--ink);font-weight:600">NDC path</text><text x="' + (X(endYear) + 8) + '" y="' + (yT + 19) + '">' + Math.round(tEnd) + ' in ' + endYear + '</text>';
+      svg += '<text x="' + (X(endYear) + 8) + '" y="' + (yT + 4) + '" style="fill:var(--ink);font-weight:600">' + (tgt.inv && tgt.inv.latestVal ? 'Cut still needed' : 'NDC path, indicative') + '</text><text x="' + (X(endYear) + 8) + '" y="' + (yT + 19) + '">' + Math.round(tEnd) + ' in ' + endYear + '</text>';
       svg += '<text x="' + (X(endYear) + 8) + '" y="' + (yR + 4) + '" style="fill:var(--series-1);font-weight:600">Trend if unchanged</text><text x="' + (X(endYear) + 8) + '" y="' + (yR + 19) + '">' + Math.round(trendEnd) + ' (judgement)</text>';
     }
     svg += '<path class="line drawn" style="stroke:var(--series-2);--len:' + plen(ps) + '" d="' + line(ps) + '"/>';
@@ -260,15 +263,16 @@
     const pl = ps[ps.length - 1];
     svg += '<text x="' + (X(pl[0]) + 8) + '" y="' + (Y(pl[1]) + (Math.abs(Y(pl[1]) - Y(lastIdx)) < 18 ? (Y(pl[1]) > Y(lastIdx) ? 14 : -6) : 4)) + '" style="fill:var(--series-2);font-weight:600">' + esc(byId[c.peer].name) + '</text>';
     svg += '<circle cx="' + X(last) + '" cy="' + Y(lastIdx) + '" r="5" fill="var(--series-1)" stroke="var(--surface-card)" stroke-width="2"/>';
-    const below = Y(pl[1]) < Y(lastIdx) + 4;
-    svg += '<text x="' + (X(last) - 8) + '" y="' + (Y(lastIdx) + (below ? 24 : -12)) + '" text-anchor="end" style="fill:var(--series-1);font-weight:700">' + esc(c.name) + ' ' + last + '</text>';
+    svg += '<text x="' + (X(last) + 10) + '" y="' + (Y(lastIdx) + 26) + '" style="fill:var(--series-1);font-weight:700">' + esc(c.name) + ' ' + last + '</text>';
     cs.concat(ps).forEach((q, i) => { const isC = i < cs.length; const raw = isC ? s[q[0]] : p[q[0]]; svg += '<circle class="hit" r="7" cx="' + X(q[0]) + '" cy="' + Y(q[1]) + '" data-tip="' + esc('<b>' + (isC ? c.name : byId[c.peer].name) + ' ' + q[0] + '</b><br>' + raw + ' MtCO2e (index ' + Math.round(q[1]) + ')<span class=tsrc>Our World in Data, total GHG excl. land use, ' + q[0] + '</span>') + '"/>'; });
     svg += '</svg>';
     let note;
     if (path) {
       const baseV = s[tgt.type === 'abs' ? tgt.base : last];
       const ch = Math.round((s[last] / (tgt.type === 'abs' ? s[tgt.base] : s[last]) - 1) * 100);
-      if (tgt.type === 'abs') note = c.name + ' emitted ' + Math.round(s[last]) + ' Mt in ' + last + ', ' + (ch >= 0 ? ch + '% above' : Math.abs(ch) + '% below') + ' its ' + tgt.base + ' base year. The target (' + tgt.label + ') needs about ' + Math.round(baseV * (1 - tgt.cut)) + ' Mt by ' + tgt.year + '.';
+      if (tgt.type === 'abs' && tgt.inv && tgt.inv.latestVal) { const iv = tgt.inv; note = 'On its national inventory, ' + c.name + ' emitted ' + iv.latestVal + ' Mt in ' + iv.latestYear + ', ' + Math.round((1 - iv.latestVal / iv.baseVal) * 100) + '% below ' + tgt.base + '. The NDC (' + tgt.label + ') needs about ' + Math.round(iv.baseVal * (1 - tgt.cut)) + ' Mt, a further ' + Math.round((1 - iv.baseVal * (1 - tgt.cut) / iv.latestVal) * 1000) / 10 + '% cut. The chart applies that cut to the OWID series.' + (trendEnd <= path[1][1] ? ' Behind a straight-line path today, though the 2015-24 trend would get there.' : ''); }
+      else if (tgt.type === 'abs' && tgt.inv) note = 'The NDC cuts from ' + tgt.inv.baseVal + ' Mt in ' + tgt.base + ' to ' + tgt.inv.targetVal + ' Mt by ' + tgt.year + '. The independent OWID series shows ' + c.name + ' ' + (ch >= 0 ? ch + '% above' : Math.abs(ch) + '% below') + ' ' + tgt.base + ' in ' + last + ' (indicative; the two differ in scope).';
+      else if (tgt.type === 'abs') note = c.name + ' emitted ' + Math.round(s[last]) + ' Mt in ' + last + ' (OWID). The target is ' + tgt.label + ' (indicative path).';
       else note = 'The ' + tgt.year + ' cap of ' + tgt.value + ' Mt sits ' + Math.round((tgt.value / s[last] - 1) * 100) + '% above ' + last + ' emissions of ' + Math.round(s[last]) + ' Mt, so the target allows growth.';
     } else note = 'No absolute path to draw: ' + tgt.label + '. Emissions ' + Math.round(s[last]) + ' Mt in ' + last + '.';
     return { svg, note, last };
@@ -296,7 +300,7 @@
       '<div class="chart">' + tr.svg + '</div>' +
       '<details class="tableview"><summary>Table view</summary><table class="simple"><thead><tr><th>Year</th><th>' + esc(c.name) + ' (Mt)</th><th>' + esc(byId[c.peer].name) + ' (Mt)</th></tr></thead><tbody>' + Object.keys(g).filter(y => +y >= 2015).map(y => '<tr><td>' + y + '</td><td>' + g[y] + '</td><td>' + (O[c.peer].ghg[y] || '–') + '</td></tr>').join('') + '</tbody></table></details></div></div>' +
       '<div class="subhead"><div><div class="ei-eyebrow">Focus areas</div><h3 class="h3">Target, progress and peers</h3></div></div>' +
-      '<div class="areas">' + AREA.map((a, i) => { const x = c.cells[i], d = c.areas[i]; return '<div class="ei-card area is-interactive' + (x.thin ? ' is-thin' : '') + ' ei-rise is-in" style="--i:' + i + '" id="area-' + a.id + '"><div class="area__head"><span class="ei-tag ei-tag--' + a.tag + '">' + a.id + '</span>' + statusPill(x.k, x.thin) + '</div><div class="area__name">' + esc(a.name) + '</div><dl><dt>Target</dt><dd>' + esc(d[0]) + srcRef(d[3]) + '</dd><dt>Progress</dt><dd>' + esc(d[1]) + '</dd><dt>Peers</dt><dd>' + esc(d[2]) + '</dd></dl></div>'; }).join('') + '</div>' +
+      '<div class="areas">' + AREA.map((a, i) => { const x = c.cells[i], d = c.areas[i]; return '<div class="ei-card area is-interactive' + (x.thin ? ' is-thin' : '') + ' ei-rise is-in" style="--i:' + i + '" id="area-' + a.id + '"><div class="area__head"><span class="ei-tag ei-tag--' + a.tag + '">' + a.id + (x.j ? ' · J' : '') + '</span>' + statusPill(x.k, x.thin) + '</div><div class="area__name">' + esc(a.name) + '</div><dl><dt>Target</dt><dd>' + esc(d[0]) + srcRef(d[3]) + '</dd><dt>Progress</dt><dd>' + esc(d[1]) + '</dd><dt>Peers</dt><dd>' + esc(d[2]) + '</dd></dl></div>'; }).join('') + '</div>' +
       '<div class="subhead"><div><div class="ei-eyebrow">Enablers</div><h3 class="h3">How well the system supports delivery</h3></div><span class="footnote">Judgement, provisional</span></div>' +
       '<div class="enablers">' + E.enablers.map((n, i) => '<div class="en ei-rise is-in" style="--i:' + i + '"><div class="en__name">' + esc(n) + '</div>' + meter(c.enablers[i][0]) + '<div class="en__rating">' + c.enablers[i][0] + '</div><div class="en__note">' + esc(c.enablers[i][1]) + '</div></div>').join('') + '</div>' +
       '<div class="subhead"><div><div class="ei-eyebrow">Action mini cases</div><h3 class="h3">What to take to ' + esc(c.name) + '</h3></div><span class="footnote">Each ends with a named buyer, a trigger and a next step. Credentials for partners to add.</span></div>' +
