@@ -457,6 +457,7 @@
     }
   }
 
+  const pb = $('#print-btn'); if (pb) pb.addEventListener('click', () => { document.querySelectorAll('.ei-rise').forEach(el => el.classList.add('is-in')); try { window.print(); } catch (e) { /* print blocked in some viewers */ } });
   hero(); radar(); mapModes(); drawMap(); bindMap(); drawGrid(); bindGrid(); powerChart();
   $('#global-h').textContent = counts.A + ' ambition gaps, ' + counts.D + ' delivery gaps, ' + counts.O + ' on track';
   national(); flow(); scenarios(); method(); sourcesList(); tooltips(); bind();

@@ -305,3 +305,21 @@ body { overflow-x: hidden; }
 .pitch__size { font-family: var(--font-display); font-weight: 600; font-size: 15px; line-height: 19px; text-align: right; }
 @media (max-width: 720px) { .pitch__side { align-items: flex-start; max-width: none; } .pitch__size { text-align: left; } }
 .chart .gapband.ok { fill: var(--status-on); opacity: .12; }
+
+.topbar__meta { display: flex; gap: 8px; align-items: center; }
+.printbtn { font: 600 12px/16px var(--font-sans); color: var(--forest-900); background: var(--on-forest); border: 0; border-radius: var(--radius-pill); padding: 7px 12px; cursor: pointer; min-height: 32px; }
+.printbtn:hover { background: var(--amber-400); }
+@media (max-width: 720px) { .printbtn { display: none; } }
+@media print {
+  @page { size: A4 landscape; margin: 8mm; }
+  html { zoom: 0.62; }
+  body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .nav, .printbtn, #drivers, #scenarios, #method, .footnote, details, .scroll-hint, .skip, #country-chips, .areas, .enablers, .subhead, .map-card .select, .foot, #pulse .col-4, #global .section-head p, #global .col-12, #national .section-head { display: none !important; }
+  #pulse .col-8 { grid-column: span 12; }
+  .band { padding-bottom: 56px; }
+  .section { padding-top: 12px; }
+  #global { break-before: page; }
+  #national { break-before: page; }
+  .ei-card { box-shadow: none; break-inside: avoid; }
+  .ei-rise, .ei-pop, .bar, .drawn, .ei-bar__fill, .hk__bar i { animation: none !important; opacity: 1 !important; stroke-dashoffset: 0 !important; }
+}
